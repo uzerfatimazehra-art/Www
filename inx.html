@@ -1,0 +1,199 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Tarihselyazı.com</title>
+<style>
+    body {
+        font-family: Arial;
+        background: #fff5f5;
+        margin: 0;
+        padding: 20px;
+    }
+    h1 { color: #b30000; }
+    .post {
+        padding: 15px;
+        background: white;
+        margin-bottom: 10px;
+        border-left: 5px solid #b30000;
+        cursor: pointer;
+    }
+    #addForm {
+        display: none;
+        background: #ffecec;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    #reader {
+        display: none;
+        background: white;
+        padding: 20px;
+        border-left: 5px solid #b30000;
+        margin-top: 20px;
+    }
+    button {
+        background: #b30000;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    img {
+        max-width: 100%;
+        margin: 10px 0;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Tarihselyazı.com</h1>
+
+<button id="addBtn" onclick="showAddForm()">Yeni Yazı Ekle</button>
+
+<div id="posts"></div>
+
+<!-- Yazı Ekleme -->
+<div id="addForm">
+    <h2>Yeni Yazı</h2>
+    <input id="titleInput" placeholder="Başlık" style="width:100%;padding:10px;"><br><br>
+
+    <textarea id="contentInput" placeholder="Yazı içeriği" style="width:100%; height:150px; padding:10px;"></textarea>
+
+    <br><br>
+    <input type="file" id="imgInput" accept="image/*"><br>
+
+    <button onclick="addImage()">Fotoğrafı Yazıya Ekle</button><br><br>
+
+    <button onclick="savePost()">Kaydet</button>
+    <button onclick="hideAddForm()">İptal</button>
+</div>
+
+<!-- Yazı Okuma Modu -->
+<div id="reader">
+    <h2 id="readTitle"></h2>
+    <div id="readContent"></div>
+    <button id="deleteBtn">Yazıyı Sil</button><br><br>
+    <button onclick="closeReader()">Geri Dön</button>
+</div>
+
+<script>
+let posts = JSON.parse(localStorage.getItem("posts") || "[]");
+let admin = false;
+
+// Şifre ekranı
+let password = prompt("Şifreyi giriniz:");
+if (password === "1234") {
+    admin = true;
+    alert("Yönetici modundasın.");
+} else {
+    document.getElementById("addBtn").style.display = "none";
+    alert("Yanlış şifre. Sadece okuyabilirsin.");
+}
+
+// Yazı listesi yükleme
+function loadPosts() {
+    let container = document.getElementById("posts");
+    container.innerHTML = "";
+
+    posts.forEach((post, index) => {
+        let div = document.createElement("div");
+        div.className = "post";
+        div.innerHTML = `<b>${post.title}</b><br>${post.content.substring(0, 80)}...`;
+        div.onclick = () => openReader(index);
+        container.appendChild(div);
+    });
+}
+
+// Fotoğrafı yazının içine ekleme
+function addImage() {
+    let file = document.getElementById("imgInput").files[0];
+    if (!file) {
+        alert("Fotoğraf seçilmedi!");
+        return;
+    }
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        let imageTag = `<img src="${e.target.result}">`;
+        document.getElementById("contentInput").value += "\n" + imageTag + "\n";
+    };
+    reader.readAsDataURL(file);
+}
+
+// Yazı ekleme formu açma
+function showAddForm() {
+    if (!admin) return;
+    document.getElementById("addForm").style.display = "block";
+}
+
+// Kaydet
+function savePost() {
+    let title = document.getElementById("titleInput").value;
+    let content = document.getElementById("contentInput").value;
+
+    if (!title || !content) {
+        alert("Başlık ve yazı boş olamaz!");
+        return;
+    }
+
+    posts.push({ title, content });
+    localStorage.setItem("posts", JSON.stringify(posts));
+
+    hideAddForm();
+    loadPosts();
+}
+
+// İptal
+function hideAddForm() {
+    document.getElementById("addForm").style.display = "none";
+}
+
+// Okuma modu açma
+function openReader(index) {
+    let post = posts[index];
+
+    document.getElementById("readTitle").innerText = post.title;
+    document.getElementById("readContent").innerHTML = post.content;
+
+    document.getElementById("reader").style.display = "block";
+
+    if (!admin) {
+        document.getElementById("deleteBtn").style.display = "none";
+        return;
+    }
+
+    document.getElementById("deleteBtn").onclick = function() {
+        if (confirm("Bu yazıyı silmek istiyor musun?")) {
+            posts.splice(index, 1);
+            localStorage.setItem("posts", JSON.stringify(posts));
+            closeReader();
+            loadPosts();
+        }
+    };
+}
+
+// Okuma modunu kapatma
+function closeReader() {
+    document.getElementById("reader").style.display = "none";
+}
+
+loadPosts();
+</script>
+
+</body>
+</html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
